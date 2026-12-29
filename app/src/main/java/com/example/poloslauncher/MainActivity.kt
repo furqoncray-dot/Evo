@@ -12,7 +12,7 @@ d.addView(v, android.view.ViewGroup.LayoutParams(0.minus(1), 0.minus(1)))
 class StickView(c: Context): View(c){
 val p = Paint().apply{
 color = Color.WHITE
-strokeWidth = 7f
+strokeWidth = 6f
 strokeCap = Paint.Cap.ROUND
 style = Paint.Style.STROKE
 isAntiAlias = true
@@ -26,22 +26,42 @@ val t0 = System.currentTimeMillis()
 fun l(cv: Canvas, x1: Float, y1: Float, x2: Float, y2: Float){
 cv.drawLine(x1, y1, x2, y2, p)
 }
-fun terbang(cv: Canvas, x: Float, y: Float, ph: Float){
-val kepak = sin(ph)
-val miring = cos(ph).times(6f)
-val bahuX = x.plus(42f)
-val bahuY = y.plus(miring)
-cv.drawCircle(x.plus(74f), y.minus(12f).plus(miring), 20f, p)
-l(cv, bahuX, bahuY, x, y.plus(8f))
-l(cv, bahuX, bahuY, x.plus(6f), bahuY.minus(44f).minus(kepak.times(38f)))
-l(cv, x.plus(6f), bahuY.minus(44f).minus(kepak.times(38f)), x.minus(34f), bahuY.minus(58f).minus(kepak.times(52f)))
-l(cv, bahuX, bahuY, x.plus(14f), bahuY.plus(36f).plus(kepak.times(30f)))
-l(cv, x.plus(14f), bahuY.plus(36f).plus(kepak.times(30f)), x.minus(22f), bahuY.plus(52f).plus(kepak.times(40f)))
-val tendang = sin(ph.times(0.5f)).times(12f)
-l(cv, x, y.plus(8f), x.minus(42f), y.plus(20f).plus(tendang))
-l(cv, x.minus(42f), y.plus(20f).plus(tendang), x.minus(82f), y.plus(14f).plus(tendang.times(1.6f)))
-l(cv, x, y.plus(8f), x.minus(40f), y.plus(34f).minus(tendang))
-l(cv, x.minus(40f), y.plus(34f).minus(tendang), x.minus(78f), y.plus(42f).minus(tendang.times(1.6f)))
+fun kaki(cv: Canvas, x: Float, y: Float, ayun: Float, tekuk: Float){
+val lututX = x.plus(ayun.times(18f))
+val lututY = y.plus(24f).minus(tekuk.times(14f))
+val kakiX = x.plus(ayun.times(34f)).minus(tekuk.times(16f))
+val kakiY = y.plus(48f).minus(tekuk.times(30f))
+l(cv, x, y, lututX, lututY)
+l(cv, lututX, lututY, kakiX, kakiY)
+}
+fun kucing(cv: Canvas, x: Float, gr: Float, ph: Float, lompat: Float){
+val tekuk = if(lompat > 12f) 1f else 0f
+val badanY = gr.minus(56f).minus(lompat).plus(kotlin.math.abs(sin(ph)).times(4f))
+cv.drawOval(RectF(x.minus(48f), badanY.minus(24f), x.plus(48f), badanY.plus(24f)), p)
+val kepalaX = x.plus(58f)
+val kepalaY = badanY.minus(20f)
+cv.drawCircle(kepalaX, kepalaY, 21f, p)
+l(cv, kepalaX.minus(14f), kepalaY.minus(14f), kepalaX.minus(18f), kepalaY.minus(34f))
+l(cv, kepalaX.minus(18f), kepalaY.minus(34f), kepalaX.minus(2f), kepalaY.minus(20f))
+l(cv, kepalaX.plus(8f), kepalaY.minus(18f), kepalaX.plus(12f), kepalaY.minus(36f))
+l(cv, kepalaX.plus(12f), kepalaY.minus(36f), kepalaX.plus(20f), kepalaY.minus(14f))
+cv.drawCircle(kepalaX.plus(8f), kepalaY.minus(3f), 2.5f, p)
+l(cv, kepalaX.plus(16f), kepalaY.plus(6f), kepalaX.plus(34f), kepalaY.plus(2f))
+l(cv, kepalaX.plus(16f), kepalaY.plus(10f), kepalaX.plus(34f), kepalaY.plus(14f))
+val goyang = sin(ph.times(0.7f)).times(10f)
+l(cv, x.minus(46f), badanY.minus(8f), x.minus(72f), badanY.minus(26f).plus(goyang))
+l(cv, x.minus(72f), badanY.minus(26f).plus(goyang), x.minus(88f), badanY.minus(52f).plus(goyang.times(1.6f)))
+kaki(cv, x.plus(34f), badanY.plus(16f), sin(ph), tekuk)
+kaki(cv, x.plus(24f), badanY.plus(16f), sin(ph.plus(3.14f)), tekuk)
+kaki(cv, x.minus(34f), badanY.plus(16f), sin(ph.plus(3.14f)), tekuk)
+kaki(cv, x.minus(24f), badanY.plus(16f), sin(ph), tekuk)
+}
+fun kaktus(cv: Canvas, x: Float, gr: Float){
+l(cv, x, gr, x, gr.minus(64f))
+l(cv, x, gr.minus(38f), x.minus(20f), gr.minus(38f))
+l(cv, x.minus(20f), gr.minus(38f), x.minus(20f), gr.minus(56f))
+l(cv, x, gr.minus(48f), x.plus(20f), gr.minus(48f))
+l(cv, x.plus(20f), gr.minus(48f), x.plus(20f), gr.minus(68f))
 }
 override fun onDraw(cv: Canvas){
 super.onDraw(cv)
