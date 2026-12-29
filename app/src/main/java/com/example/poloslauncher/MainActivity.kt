@@ -1,58 +1,113 @@
-package com.example.poloslauncher; import android.accessibilityservice.AccessibilityService; import android.app.Activity; import android.content.ComponentName; import android.content.Context; import android.content.Intent; import android.graphics.Canvas; import android.graphics.Color; import android.graphics.Paint; import android.graphics.RectF; import android.graphics.Typeface; import android.graphics.drawable.GradientDrawable; import android.media.MediaMetadata; import android.media.session.MediaController; import android.media.session.MediaSessionManager; import android.os.Bundle; import android.os.Handler; import android.os.Looper; import android.os.SystemClock; import android.provider.Settings; import android.service.notification.NotificationListenerService; import android.text.TextUtils; import android.view.Gravity; import android.view.View; import android.view.WindowInsets; import android.view.accessibility.AccessibilityEvent; import android.view.animation.DecelerateInterpolator; import android.widget.FrameLayout; import android.widget.ImageView; import android.widget.LinearLayout; import android.widget.TextView; import java.text.SimpleDateFormat; import java.util.Calendar; import java.util.Date; import java.util.Locale; import kotlin.math.cos; import kotlin.math.sin; class Pendengar : NotificationListenerService() { }; class Akses : AccessibilityService() { companion object { var contoh: Akses? = null; }; override fun onServiceConnected() { contoh = this; }; override fun onAccessibilityEvent(event: AccessibilityEvent?) { }; override fun onInterrupt() { }; fun kunci() { performGlobalAction(8); }; }; class Orbit(context: Context) : View(context) { var fraksi: Float = 0f; private val cat: Paint = Paint(1); override fun onDraw(canvas: Canvas) { super.onDraw(canvas); val tengahX = width.div(2f); val tengahY = height.div(2f); val jariX = width.div(2f).minus(14f); val jariY = height.div(2f).minus(14f); cat.style = Paint.Style.STROKE; cat.strokeWidth = 1.5f; cat.color = Color.WHITE; cat.alpha = 50; canvas.drawOval(RectF(tengahX.minus(jariX), tengahY.minus(jariY), tengahX.plus(jariX), tengahY.plus(jariY)), cat); cat.style = Paint.Style.FILL; val kepala = fraksi.times(360).minus(90).toDouble().times(Math.PI).div(180); for (i in 40 downTo 1) { val sudut = kepala.minus(i.times(0.035)); val x = tengahX.plus(cos(sudut).times(jariX).toFloat()); val y = tengahY.plus(sin(sudut).times(jariY).toFloat()); cat.alpha = 200.minus(i.times(5)); canvas.drawCircle(x, y, 4f.minus(i.times(0.07f)), cat); }; val hx = tengahX.plus(cos(kepala).times(jariX).toFloat()); val hy = tengahY.plus(sin(kepala).times(jariY).toFloat()); cat.alpha = 60; canvas.drawCircle(hx, hy, 16f, cat); cat.alpha = 140; canvas.drawCircle(hx, hy, 9f, cat); cat.alpha = 255; canvas.drawCircle(hx, hy, 5f, cat); }; }; class Garis(context: Context) : View(context) { var fraksi: Float = 0f; private val cat: Paint = Paint(1); override fun onDraw(canvas: Canvas) { super.onDraw(canvas); val y = height.div(2f); cat.color = Color.DKGRAY; cat.strokeWidth = 4f; canvas.drawLine(0f, y, width.toFloat(), y, cat); cat.color = Color.WHITE; canvas.drawLine(0f, y, width.times(fraksi), y, cat); cat.style = Paint.Style.FILL; canvas.drawCircle(width.times(fraksi), y, 7f, cat); }; }; class MainActivity : Activity() { private lateinit var jam: TextView; private lateinit var hari: TextView; private lateinit var tanggal: TextView; private lateinit var orbit: Orbit; private lateinit var sampul: ImageView; private lateinit var judul: TextView; private lateinit var penyanyi: TextView; private lateinit var tombol: TextView; private lateinit var garis: Garis; private lateinit var waktuKiri: TextView; private lateinit var waktuKanan: TextView; private var kontrol: MediaController? = null; private var menitLama: String = ""; private var hitung: Int = 0; private var ketukTerakhir: Long = 0; private val g: String = Char(95).toString(); private val handler = Handler(Looper.getMainLooper()); private val update = object : Runnable { override fun run() { val teksBaru = SimpleDateFormat("HH\nmm", Locale.getDefault()).format(Date()); if (menitLama.isNotEmpty() && teksBaru != menitLama) { jam.animate().alpha(0f).translationY(-dp(16).toFloat()).setDuration(200).withEndAction { jam.text = teksBaru; jam.translationY = dp(16).toFloat(); jam.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(DecelerateInterpolator()).start(); }.start(); } else { jam.text = teksBaru; }; menitLama = teksBaru; hari.text = "• " + SimpleDateFormat("EEEE", Locale("id", "ID")).format(Date()).uppercase(); tanggal.text = SimpleDateFormat("d\nMMMM\nyyyy", Locale("id", "ID")).format(Date()); val kalender = Calendar.getInstance(); orbit.fraksi = (kalender.get(Calendar.SECOND) + kalender.get(Calendar.MILLISECOND) / 1000f) / 60f; orbit.invalidate(); hitung = hitung + 1; if (hitung % 10 == 0) segarkanMusik(); handler.postDelayed(this, 100); } }; private fun dp(n: Int): Int { return n.times(resources.displayMetrics.density).toInt(); }; private fun bingkai(): GradientDrawable { val b = GradientDrawable(); b.cornerRadius = dp(24).toFloat(); b.setColor(Color.parseColor("#0A0A0A")); b.setStroke(dp(1), Color.parseColor("#444444")); return b; }; private fun formatWaktu(ms: Long): String { val detik = ms.div(1000); return detik.div(60).toString() + ":" + detik.rem(60).toString().padStart(2, '0'); }; private fun adaIzin(): Boolean { val daftar = Settings.Secure.getString(contentResolver, "enabled" + g + "notification" + g + "listeners") ?: ""; return daftar.contains(packageName); }; private fun ketuk() { val sekarang = SystemClock.elapsedRealtime(); if (sekarang.minus(ketukTerakhir) < 350) { if (Akses.contoh != null) { Akses.contoh?.kunci(); } else { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }; ketukTerakhir = 0; } else { ketukTerakhir = sekarang; }; }; private fun segarkanMusik() { if (!adaIzin()) { judul.text = "Pencet buat izinin baca musik"; penyanyi.text = ""; tombol.text = ""; kontrol = null; return; }; try { val manajer = getSystemService("media" + g + "session") as MediaSessionManager; val sesi = manajer.getActiveSessions(ComponentName(this, Pendengar::class.java)); kontrol = null; for (s in sesi) { if (kontrol == null) kontrol = s; if (s.playbackState?.state == 3) kontrol = s; }; val meta = kontrol?.metadata; val nama = meta?.getString(MediaMetadata.METADATA_KEY_TITLE); if (kontrol == null || nama.isNullOrEmpty()) { judul.text = "Gak ada lagu muter"; penyanyi.text = ""; tombol.text = ""; garis.fraksi = 0f; garis.invalidate(); waktuKiri.text = ""; waktuKanan.text = ""; } else { judul.text = nama; penyanyi.text = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: ""; val gambar = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART); if (gambar != null) sampul.setImageBitmap(gambar); tombol.text = if (kontrol?.playbackState?.state == 3) "🔲" else "▶"; val durasi = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0; val posisi = kontrol?.playbackState?.position ?: 0; garis.fraksi = if (durasi > 0) posisi.toFloat().div(durasi) else 0f; garis.invalidate(); waktuKiri.text = formatWaktu(posisi); waktuKanan.text = "-" + formatWaktu(durasi.minus(posisi).coerceAtLeast(0)); }; } catch (e: Exception) { judul.text = "Pencet buat izinin baca musik"; penyanyi.text = ""; tombol.text = ""; }; }; override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); val root = FrameLayout(this); root.setBackgroundColor(Color.BLACK); root.setOnClickListener { ketuk(); }; val kartu = LinearLayout(this); kartu.orientation = LinearLayout.VERTICAL; kartu.background = bingkai(); kartu.setPadding(dp(24), dp(20), dp(24), dp(12)); kartu.alpha = 0f; kartu.translationY = dp(40).toFloat(); kartu.setOnClickListener { ketuk(); }; val baris = LinearLayout(this); baris.orientation = LinearLayout.HORIZONTAL; jam = TextView(this); jam.setTextColor(Color.WHITE); jam.textSize = 76f; jam.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL); jam.setLineSpacing(0f, 0.95f); baris.addView(jam, LinearLayout.LayoutParams(dp(140), LinearLayout.LayoutParams.WRAP_CONTENT)); tanggal = TextView(this); tanggal.setTextColor(Color.WHITE); tanggal.textSize = 22f; tanggal.gravity = Gravity.END; tanggal.setLineSpacing(0f, 1.1f); baris.addView(tanggal, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)); kartu.addView(baris); hari = TextView(this); hari.setTextColor(Color.LTGRAY); hari.textSize = 14f; hari.letterSpacing = 0.3f; val ukuranHari = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ukuranHari.topMargin = dp(8); ukuranHari.leftMargin = dp(4); kartu.addView(hari, ukuranHari); orbit = Orbit(this); kartu.addView(orbit, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(110))); root.addView(kartu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.TOP; leftMargin = dp(16); rightMargin = dp(16); topMargin = dp(40); }); val bar = LinearLayout(this); bar.orientation = LinearLayout.VERTICAL; bar.setPadding(dp(16), dp(14), dp(16), dp(10)); bar.background = bingkai(); bar.alpha = 0f; bar.translationY = dp(80).toFloat(); val barisMusik = LinearLayout(this); barisMusik.orientation = LinearLayout.HORIZONTAL; barisMusik.gravity = Gravity.CENTER_VERTICAL; sampul = ImageView(this); sampul.setBackgroundColor(Color.DKGRAY); sampul.scaleType = ImageView.ScaleType.CENTER_CROP; barisMusik.addView(sampul, LinearLayout.LayoutParams(dp(52), dp(52))); val teksMusik = LinearLayout(this); teksMusik.orientation = LinearLayout.VERTICAL; teksMusik.setPadding(dp(12), 0, dp(8), 0); judul = TextView(this); judul.setTextColor(Color.WHITE); judul.textSize = 15f; judul.maxLines = 1; judul.ellipsize = TextUtils.TruncateAt.END; teksMusik.addView(judul); penyanyi = TextView(this); penyanyi.setTextColor(Color.GRAY); penyanyi.textSize = 13f; penyanyi.maxLines = 1; penyanyi.ellipsize = TextUtils.TruncateAt.END; teksMusik.addView(penyanyi); barisMusik.addView(teksMusik, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)); val sebelum = TextView(this); sebelum.text = "⏮"; sebelum.setTextColor(Color.WHITE); sebelum.textSize = 20f; sebelum.gravity = Gravity.CENTER; sebelum.setOnClickListener { kontrol?.transportControls?.skipToPrevious(); }; barisMusik.addView(sebelum, LinearLayout.LayoutParams(dp(40), dp(48))); tombol = TextView(this); tombol.setTextColor(Color.WHITE); tombol.textSize = 26f; tombol.gravity = Gravity.CENTER; tombol.setOnClickListener { if (!adaIzin()) { startActivity(Intent("android.settings.ACTION" + g + "NOTIFICATION" + g + "LISTENER" + g + "SETTINGS")); } else if (kontrol?.playbackState?.state == 3) { kontrol?.transportControls?.pause(); } else { kontrol?.transportControls?.play(); }; }; barisMusik.addView(tombol, LinearLayout.LayoutParams(dp(44), dp(48))); val sesudah = TextView(this); sesudah.text = "⏭"; sesudah.setTextColor(Color.WHITE); sesudah.textSize = 20f; sesudah.gravity = Gravity.CENTER; sesudah.setOnClickListener { kontrol?.transportControls?.skipToNext(); }; barisMusik.addView(sesudah, LinearLayout.LayoutParams(dp(40), dp(48))); bar.addView(barisMusik); garis = Garis(this); val ukuranGaris = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(16)); ukuranGaris.topMargin = dp(6); bar.addView(garis, ukuranGaris); val barisWaktu = LinearLayout(this); barisWaktu.orientation = LinearLayout.HORIZONTAL; waktuKiri = TextView(this); waktuKiri.setTextColor(Color.GRAY); waktuKiri.textSize = 11f; barisWaktu.addView(waktuKiri, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)); waktuKanan = TextView(this); waktuKanan.setTextColor(Color.GRAY); waktuKanan.textSize = 11f; waktuKanan.gravity = Gravity.END; barisWaktu.addView(waktuKanan); bar.addView(barisWaktu); bar.setOnClickListener { if (!adaIzin()) startActivity(Intent("android.settings.ACTION" + g + "NOTIFICATION" + g + "LISTENER" + g + "SETTINGS")); }; root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.BOTTOM; leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(16); }); setContentView(root); kartu.animate().alpha(1f).translationY(0f).setDuration(600).setInterpolator(DecelerateInterpolator()).start(); bar.animate().alpha(1f).translationY(0f).setDuration(600).setStartDelay(150).setInterpolator(DecelerateInterpolator()).start(); }; override fun onResume() { super.onResume(); window.insetsController?.let { it.hide(WindowInsets.Type.systemBars()); it.systemBarsBehavior = 2; }; handler.post(update); pasangStik(this); }; override fun onPause() { super.onPause(); handler.removeCallbacks(update); }; @Deprecated("Deprecated") override fun onBackPressed() { }; }
-fun pasangStik(a: Activity){
-val d = a.window.decorView as android.view.ViewGroup
-if(d.findViewWithTag<View>("stik") == null){
-val v = StickView(a)
-v.tag = "stik"
-v.isClickable = false
-v.isFocusable = false
-d.addView(v, android.view.ViewGroup.LayoutParams(0.minus(1), 0.minus(1)))
+package com.example.poloslauncher
+import android.app.Activity
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Bundle
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+class MainActivity : Activity() {
+override fun onCreate(b: Bundle?) {
+super.onCreate(b)
+setContentView(EvoView(this))
 }
-class StickView(c: Context): View(c){
-val p = Paint().apply{
-color = Color.WHITE
-strokeWidth = 6f
-strokeCap = Paint.Cap.ROUND
-style = Paint.Style.STROKE
-isAntiAlias = true
 }
-val gg = Paint().apply{
-color = Color.rgb(80, 80, 80)
-strokeWidth = 3f
-isAntiAlias = true
+
+fun rnd(): Float = Math.random().toFloat()
+fun mut(v: Float): Float = v.times(0.85f.plus(rnd().times(0.3f)))
+
+class C(var x: Float, var y: Float, var e: Float, var sp: Float, var sz: Float, var sn: Float, var hue: Float, var a: Float)
+
+class EvoView(c: Context) : View(c) {
+val p = Paint()
+val foods = ArrayList<FloatArray>()
+val creatures = ArrayList<C>()
+var births = 0
+
+override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+if (creatures.isEmpty()) {
+repeat(35) {
+creatures.add(C(rnd().times(w.toFloat()), rnd().times(h.toFloat()), 70f, 1f.plus(rnd().times(2f)), 7f.plus(rnd().times(8f)), 90f.plus(rnd().times(160f)), rnd().times(360f), rnd().times(6.28f)))
 }
-val t0 = System.currentTimeMillis()
-fun l(cv: Canvas, x1: Float, y1: Float, x2: Float, y2: Float){
-cv.drawLine(x1, y1, x2, y2, p)
+repeat(110) {
+foods.add(floatArrayOf(rnd().times(w.toFloat()), rnd().times(h.toFloat())))
 }
-fun kaki(cv: Canvas, x: Float, y: Float, ayun: Float, tekuk: Float){
-val lututX = x.plus(ayun.times(18f))
-val lututY = y.plus(24f).minus(tekuk.times(14f))
-val kakiX = x.plus(ayun.times(34f)).minus(tekuk.times(16f))
-val kakiY = y.plus(48f).minus(tekuk.times(30f))
-l(cv, x, y, lututX, lututY)
-l(cv, lututX, lututY, kakiX, kakiY)
 }
-fun dino(cv: Canvas, x: Float, gr: Float, ph: Float, lompat: Float){
-val tekuk = if(lompat > 12f) 1f else 0f
-val y = gr.minus(lompat).plus(kotlin.math.abs(sin(ph)).times(3f))
-l(cv, x.minus(88f), y.minus(52f), x.minus(34f), y.minus(96f))
-l(cv, x.minus(34f), y.minus(96f), x.plus(22f), y.minus(116f))
-l(cv, x.plus(22f), y.minus(116f), x.plus(34f), y.minus(152f))
-l(cv, x.plus(34f), y.minus(152f), x.plus(86f), y.minus(146f))
-l(cv, x.plus(86f), y.minus(146f), x.plus(88f), y.minus(122f))
-l(cv, x.plus(88f), y.minus(122f), x.plus(54f), y.minus(118f))
-l(cv, x.plus(54f), y.minus(118f), x.plus(42f), y.minus(100f))
-l(cv, x.plus(42f), y.minus(100f), x.plus(22f), y.minus(64f))
-l(cv, x.plus(22f), y.minus(64f), x.minus(18f), y.minus(58f))
-l(cv, x.minus(18f), y.minus(58f), x.minus(88f), y.minus(52f))
-cv.drawCircle(x.plus(58f), y.minus(136f), 3f, p)
-l(cv, x.plus(30f), y.minus(90f), x.plus(48f), y.minus(84f))
-l(cv, x.plus(48f), y.minus(84f), x.plus(48f), y.minus(72f))
-val s = sin(ph)
-val s2 = sin(ph.plus(3.14f))
-l(cv, x.plus(6f), y.minus(60f), x.plus(6f).plus(s.times(20f)), y.minus(30f).minus(tekuk.times(12f)))
-l(cv, x.plus(6f).plus(s.times(20f)), y.minus(30f).minus(tekuk.times(12f)), x.plus(10f).plus(s.times(34f)), y.minus(tekuk.times(26f)))
-l(cv, x.minus(16f), y.minus(58f), x.minus(16f).plus(s2.times(20f)), y.minus(30f).minus(tekuk.times(12f)))
-l(cv, x.minus(16f).plus(s2.times(20f)), y.minus(30f).minus(tekuk.times(12f)), x.minus(12f).plus(s2.times(34f)), y.minus(tekuk.times(26f)))
+}
+
+fun update() {
+if (width == 0) return
+if (foods.size < 140 && rnd() < 0.45f) {
+foods.add(floatArrayOf(rnd().times(width.toFloat()), rnd().times(height.toFloat())))
+}
+val babies = ArrayList<C>()
+val it = creatures.iterator()
+while (it.hasNext()) {
+val c = it.next()
+var best: FloatArray? = null
+var bd = c.sn
+for (f in foods) {
+val dx = f[0].minus(c.x)
+val dy = f[1].minus(c.y)
+val d = sqrt(dx.times(dx).plus(dy.times(dy)))
+if (d < bd) {
+bd = d
+best = f
+}
+}
+if (best != null) {
+c.a = atan2(best[1].minus(c.y), best[0].minus(c.x))
+} else {
+c.a = c.a.plus(rnd().minus(0.5f).times(0.45f))
+}
+c.x = c.x.plus(cos(c.a).times(c.sp))
+c.y = c.y.plus(sin(c.a).times(c.sp))
+if (c.x < 0f) { c.x = 0f; c.a = c.a.plus(3.14f) }
+if (c.y < 0f) { c.y = 0f; c.a = c.a.plus(3.14f) }
+if (c.x > width.toFloat()) { c.x = width.toFloat(); c.a = c.a.plus(3.14f) }
+if (c.y > height.toFloat()) { c.y = height.toFloat(); c.a = c.a.plus(3.14f) }
+c.e = c.e.minus(0.035f.plus(c.sp.times(0.022f)).plus(c.sz.times(0.004f)))
+if (best != null && bd < c.sz.plus(9f)) {
+foods.remove(best)
+c.e = c.e.plus(38f)
+}
+if (c.e > 115f && creatures.size.plus(babies.size) < 170) {
+c.e = 58f
+babies.add(C(c.x, c.y, 58f, mut(c.sp).coerceIn(0.5f, 5f), mut(c.sz).coerceIn(4f, 22f), mut(c.sn).coerceIn(40f, 430f), c.hue.plus(rnd().minus(0.5f).times(36f)).mod(360f), c.a))
+births++
+}
+if (c.e <= 0f) it.remove()
+}
+creatures.addAll(babies)
+}
+
+override fun onDraw(canvas: Canvas) {
+update()
+canvas.drawColor(Color.rgb(12, 18, 14))
+p.color = Color.rgb(70, 220, 90)
+for (f in foods) canvas.drawCircle(f[0], f[1], 5f, p)
+for (c in creatures) {
+p.color = Color.HSVToColor(floatArrayOf(c.hue, 0.75f, 1f))
+canvas.drawCircle(c.x, c.y, c.sz, p)
+}
+p.color = Color.WHITE
+p.textSize = 42f
+canvas.drawText("Populasi " + creatures.size + "  Lahir " + births, 28f, 58f, p)
+p.textSize = 34f
+canvas.drawText("Sentuh layar buat tabur makanan", 28f, 108f, p)
+invalidate()
+}
+
+override fun onTouchEvent(ev: MotionEvent): Boolean {
+repeat(6) {
+foods.add(floatArrayOf(ev.x.plus(rnd().minus(0.5f).times(120f)), ev.y.plus(rnd().minus(0.5f).times(120f))))
+}
+return true
+}
 }
