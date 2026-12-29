@@ -6,7 +6,7 @@ android {
     namespace 'com.example.poloslauncher'
     compileSdk 34
     defaultConfig {
-        applicationId "com.example.poloslauncher"
+        applicationId "com.example.evo"
         minSdk 24
         targetSdk 34
         versionCode 1
