@@ -8,7 +8,6 @@ v.isClickable = false
 v.isFocusable = false
 d.addView(v, android.view.ViewGroup.LayoutParams(0.minus(1), 0.minus(1)))
 }
-}
 class StickView(c: Context): View(c){
 val p = Paint().apply{
 color = Color.WHITE
