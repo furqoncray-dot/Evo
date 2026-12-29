@@ -49,11 +49,20 @@ val w = width.toFloat()
 val h = height.toFloat()
 val gr = h.times(0.68f)
 cv.drawLine(35f, gr, w.minus(35f), gr, gg)
-val t = System.currentTimeMillis().minus(t0).rem(6000L).toFloat()
-val k = t.div(6000f)
-val x = 0f.minus(110f).plus(w.plus(220f).times(k))
-val y = gr.minus(190f).plus(sin(t.div(320f)).times(42f))
-terbang(cv, x, y, t.div(75f))
+val t = System.currentTimeMillis().minus(t0).toFloat().rem(90000f)
+val tempuh = t.div(6f).plus(t.times(t).div(300000f))
+val geser = tempuh.rem(90f)
+for(i in 0..14){
+val gx = i.times(90f).minus(geser)
+cv.drawLine(gx, gr.plus(14f), gx.plus(34f), gr.plus(14f), gg)
+}
+val kucingX = w.times(0.32f)
+val putaran = w.plus(320f)
+val kaktusX = w.plus(60f).minus(tempuh.rem(putaran))
+val jarak = kaktusX.minus(kucingX)
+val lompat = if(jarak > 0f && jarak < 240f) sin(240f.minus(jarak).div(240f).times(3.14f)).times(105f) else 0f
+kaktus(cv, kaktusX, gr)
+kucing(cv, kucingX, gr, tempuh.div(14f), lompat)
 postInvalidateDelayed(16L)
 }
 }
