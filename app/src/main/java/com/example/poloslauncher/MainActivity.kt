@@ -26,40 +26,22 @@ val t0 = System.currentTimeMillis()
 fun l(cv: Canvas, x1: Float, y1: Float, x2: Float, y2: Float){
 cv.drawLine(x1, y1, x2, y2, p)
 }
-fun sisi(cv: Canvas, x: Float, gr: Float, f: Float, ph: Float, push: Boolean, jatuh: Float){
-cv.save()
-cv.translate(x, gr)
-cv.rotate(0f.minus(f).times(jatuh).times(75f))
-cv.translate(0f.minus(x), 0f.minus(gr))
-val bob = if(push) 0f else kotlin.math.abs(sin(ph)).times(9f)
-val condong = if(push) f.times(14f) else f.times(6f).plus(sin(ph.times(2f)).times(3f))
-val hipY = gr.minus(62f).minus(bob)
-val shX = x.plus(condong)
-val shY = gr.minus(114f).minus(bob.times(1.2f))
-cv.drawCircle(shX.plus(f.times(7f)), shY.minus(30f), 20f, p)
-l(cv, shX, shY, x, hipY)
-if(push){
-l(cv, x, hipY, x.minus(f.times(24f)), gr.minus(30f))
-l(cv, x.minus(f.times(24f)), gr.minus(30f), x.minus(f.times(46f)), gr)
-l(cv, x, hipY, x.plus(f.times(18f)), gr.minus(28f))
-l(cv, x.plus(f.times(18f)), gr.minus(28f), x.plus(f.times(28f)), gr)
-l(cv, shX, shY, x.plus(f.times(38f)), gr.minus(108f))
-l(cv, x.plus(f.times(38f)), gr.minus(108f), x.plus(f.times(62f)), gr.minus(126f))
-l(cv, shX, shY, x.plus(f.times(38f)), gr.minus(92f))
-l(cv, x.plus(f.times(38f)), gr.minus(92f), x.plus(f.times(62f)), gr.minus(94f))
-}else{
-val s = sin(ph)
-val s2 = sin(ph.plus(3.14f))
-l(cv, x, hipY, x.plus(s.times(30f)), gr.minus(34f).minus(kotlin.math.max(0f, cos(ph)).times(20f)))
-l(cv, x.plus(s.times(30f)), gr.minus(34f).minus(kotlin.math.max(0f, cos(ph)).times(20f)), x.plus(s.times(46f)), gr.minus(kotlin.math.max(0f, sin(ph.plus(1.2f))).times(28f)))
-l(cv, x, hipY, x.plus(s2.times(30f)), gr.minus(34f).minus(kotlin.math.max(0f, cos(ph.plus(3.14f))).times(20f)))
-l(cv, x.plus(s2.times(30f)), gr.minus(34f).minus(kotlin.math.max(0f, cos(ph.plus(3.14f))).times(20f)), x.plus(s2.times(46f)), gr.minus(kotlin.math.max(0f, sin(ph.plus(4.34f))).times(28f)))
-l(cv, shX, shY, shX.plus(s2.times(24f)), shY.plus(30f))
-l(cv, shX.plus(s2.times(24f)), shY.plus(30f), shX.plus(s2.times(38f)), shY.plus(52f).minus(kotlin.math.abs(s).times(8f)))
-l(cv, shX, shY, shX.plus(s.times(24f)), shY.plus(30f))
-l(cv, shX.plus(s.times(24f)), shY.plus(30f), shX.plus(s.times(38f)), shY.plus(52f).minus(kotlin.math.abs(s2).times(8f)))
-}
-cv.restore()
+fun terbang(cv: Canvas, x: Float, y: Float, ph: Float){
+val kepak = sin(ph)
+val miring = cos(ph).times(6f)
+val bahuX = x.plus(42f)
+val bahuY = y.plus(miring)
+cv.drawCircle(x.plus(74f), y.minus(12f).plus(miring), 20f, p)
+l(cv, bahuX, bahuY, x, y.plus(8f))
+l(cv, bahuX, bahuY, x.plus(6f), bahuY.minus(44f).minus(kepak.times(38f)))
+l(cv, x.plus(6f), bahuY.minus(44f).minus(kepak.times(38f)), x.minus(34f), bahuY.minus(58f).minus(kepak.times(52f)))
+l(cv, bahuX, bahuY, x.plus(14f), bahuY.plus(36f).plus(kepak.times(30f)))
+l(cv, x.plus(14f), bahuY.plus(36f).plus(kepak.times(30f)), x.minus(22f), bahuY.plus(52f).plus(kepak.times(40f)))
+val tendang = sin(ph.times(0.5f)).times(12f)
+l(cv, x, y.plus(8f), x.minus(42f), y.plus(20f).plus(tendang))
+l(cv, x.minus(42f), y.plus(20f).plus(tendang), x.minus(82f), y.plus(14f).plus(tendang.times(1.6f)))
+l(cv, x, y.plus(8f), x.minus(40f), y.plus(34f).minus(tendang))
+l(cv, x.minus(40f), y.plus(34f).minus(tendang), x.minus(78f), y.plus(42f).minus(tendang.times(1.6f)))
 }
 override fun onDraw(cv: Canvas){
 super.onDraw(cv)
@@ -67,23 +49,11 @@ val w = width.toFloat()
 val h = height.toFloat()
 val gr = h.times(0.68f)
 cv.drawLine(35f, gr, w.minus(35f), gr, gg)
-val t = System.currentTimeMillis().minus(t0).rem(9000L).toFloat()
-if(t < 2000f){
-val k = t.div(2000f)
-sisi(cv, 0f.minus(60f).plus(w.div(2f).plus(60f).times(k)), gr, 1f, t.div(110f), false, 0f)
-}else if(t < 4600f){
-val k = t.minus(2000f).div(2600f)
-sisi(cv, w.div(2f).minus(w.div(2f).minus(110f).times(k)), gr, 0f.minus(1f), t.div(110f), false, 0f)
-}else if(t < 5600f){
-val k = t.minus(4600f).div(1000f)
-sisi(cv, 110f, gr, 0f.minus(1f), 0f, true, sin(k.times(1.57f)))
-}else if(t < 6200f){
-val k = t.minus(5600f).div(600f)
-sisi(cv, 110f, gr, 0f.minus(1f), 0f, true, 1f.minus(k))
-}else{
-val k = t.minus(6200f).div(2800f)
-sisi(cv, 110f.plus(w.minus(40f).times(k)), gr, 1f, t.div(110f), false, 0f)
-}
+val t = System.currentTimeMillis().minus(t0).rem(6000L).toFloat()
+val k = t.div(6000f)
+val x = 0f.minus(110f).plus(w.plus(220f).times(k))
+val y = gr.minus(190f).plus(sin(t.div(320f)).times(42f))
+terbang(cv, x, y, t.div(75f))
 postInvalidateDelayed(16L)
 }
 }
